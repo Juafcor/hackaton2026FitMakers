@@ -1,4 +1,6 @@
-package com.example.hackathonfitmakers
+package com.example.hackathonfitmakers.adapter
+
+import com.example.hackathonfitmakers.R
 
 import android.view.LayoutInflater
 import android.view.View
@@ -6,6 +8,7 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import com.example.hackathonfitmakers.model.Exercise
 
 /**
  * Adaptador para mostrar la lista de ejercicios en el Plan Individual.

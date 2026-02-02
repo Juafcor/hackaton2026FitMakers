@@ -1,4 +1,6 @@
-package com.example.hackathonfitmakers
+package com.example.hackathonfitmakers.adapter
+
+import com.example.hackathonfitmakers.R
 
 import android.graphics.Color
 import android.view.LayoutInflater
@@ -8,6 +10,7 @@ import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import com.example.hackathonfitmakers.model.Event
 
 /**
  * Adaptador para mostrar la lista de eventos en la Comunidad.

@@ -1,4 +1,4 @@
-package com.example.hackathonfitmakers
+package com.example.hackathonfitmakers.ui
 
 import android.Manifest
 import android.content.Intent
@@ -11,8 +11,9 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import com.example.hackathonfitmakers.R
+import com.example.hackathonfitmakers.repository.LoginRepository
 import com.example.hackathonfitmakers.utils.BiometricHelper
-import com.example.hackathonfitmakers.utils.FirestoreHelper
 
 /**
  * Pantalla de inicio de sesión. Permite entrar con contraseña o usando reconocimiento de voz.
@@ -23,6 +24,9 @@ class LoginActivity : AppCompatActivity() {
     private lateinit var biometricHelper: BiometricHelper
     // Variable para saber si estamos grabando audio en este momento
     private var isRecording = false
+    
+    // Inyectamos el repositorio
+    private val repository = LoginRepository()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -52,22 +56,14 @@ class LoginActivity : AppCompatActivity() {
             val pass = etPassword.text.toString().trim()
 
             if (dni.isNotEmpty() && pass.isNotEmpty()) {
-                // Consultamos a la base de datos para ver si existe el usuario
-                FirestoreHelper.getUser(dni, onSuccess = { user ->
-                    // Comprobamos si la contraseña coincide
-                    if (user.contrasena == pass) {
-                         // ¡Correcto! Guardamos el DNI y entramos a la app
-                         getSharedPreferences("BiometricPrefs", MODE_PRIVATE).edit().putString("current_user_dni", dni).apply()
-                         val intent = Intent(this, MainActivity::class.java)
-                         startActivity(intent)
-                         finish()
-                    } else {
-                         // Contraseña mal
-                         Toast.makeText(this, "Contraseña incorrecta", Toast.LENGTH_SHORT).show()
-                    }
+                repository.login(dni, pass, onSuccess = { user ->
+                     // ¡Correcto! Guardamos el DNI y entramos a la app
+                     getSharedPreferences("BiometricPrefs", MODE_PRIVATE).edit().putString("current_user_dni", dni).apply()
+                     val intent = Intent(this, MainActivity::class.java)
+                     startActivity(intent)
+                     finish()
                 }, onFailure = { error ->
-                    // Algo falló al conectar con la base de datos
-                    Toast.makeText(this, "Error: $error", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, error, Toast.LENGTH_SHORT).show()
                 })
             } else {
                 Toast.makeText(this, "Introduce DNI y contraseña", Toast.LENGTH_SHORT).show()
@@ -99,7 +95,8 @@ class LoginActivity : AppCompatActivity() {
             }
 
             // Primero verificamos que el usuario existe y recuperamos sus datos
-            FirestoreHelper.getUser(dni, onSuccess = { user ->
+            // Usamos getUser porque aquí no necesitamos contraseña, validamos con la voz
+            repository.getUser(dni, onSuccess = { user ->
                 // Comprobamos si este usuario tiene su voz registrada
                 if (user.voz.isEmpty()) {
                     Toast.makeText(this, "Este usuario no tiene voz registrada", Toast.LENGTH_SHORT).show()

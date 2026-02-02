@@ -18,7 +18,7 @@
         tools:targetApi="31">
 
         <activity
-            android:name=".SplashActivity"
+            android:name=".ui.SplashActivity"
             android:exported="true"
             android:screenOrientation="portrait"
             android:theme="@style/Theme.AppCompat.NoActionBar"> <!-- Fullscreen theme recomendada -->
@@ -29,34 +29,34 @@
         </activity>
 
         <activity
-            android:name=".LoginActivity"
+            android:name=".ui.LoginActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize"/>
 
         <activity
-            android:name=".MainActivity"
+            android:name=".ui.MainActivity"
             android:exported="false" />
 
         <activity
-            android:name=".RegisterActivity"
+            android:name=".ui.RegisterActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".IndividualActivity"
+            android:name=".ui.IndividualActivity"
             android:exported="false" />
 
         <activity
-            android:name=".CommunityActivity"
+            android:name=".ui.CommunityActivity"
             android:exported="false" />
 
         <activity
-            android:name=".IaActivity"
+            android:name=".ui.IaActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".FullscreenVideoActivity"
+            android:name=".ui.FullscreenVideoActivity"
             android:exported="false"
             android:screenOrientation="landscape"
             android:theme="@style/Theme.AppCompat.NoActionBar" />

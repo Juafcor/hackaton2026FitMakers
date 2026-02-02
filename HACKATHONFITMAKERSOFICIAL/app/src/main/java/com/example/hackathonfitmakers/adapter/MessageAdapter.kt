@@ -1,4 +1,6 @@
-package com.example.hackathonfitmakers
+package com.example.hackathonfitmakers.adapter
+
+import com.example.hackathonfitmakers.R
 
 import android.graphics.Color
 import android.view.Gravity
@@ -8,6 +10,7 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import com.example.hackathonfitmakers.model.Message
 
 /**
  * Adaptador para el Chat con la IA.

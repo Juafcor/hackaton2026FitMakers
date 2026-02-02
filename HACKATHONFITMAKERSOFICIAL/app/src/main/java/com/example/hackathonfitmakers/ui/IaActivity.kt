@@ -1,4 +1,4 @@
-package com.example.hackathonfitmakers
+package com.example.hackathonfitmakers.ui
 
 import android.content.Intent
 import android.os.Bundle
@@ -7,12 +7,14 @@ import android.util.Log
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageButton
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.google.ai.client.generativeai.GenerativeModel
+import com.example.hackathonfitmakers.R
+import com.example.hackathonfitmakers.adapter.MessageAdapter
+import com.example.hackathonfitmakers.model.Message
+import com.example.hackathonfitmakers.repository.MessageRepository
 import kotlinx.coroutines.launch
 import java.util.Locale
 
@@ -25,18 +27,13 @@ class IaActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private lateinit var tts: TextToSpeech
     private lateinit var adapter: MessageAdapter
     private val messages = mutableListOf<Message>()
-    private lateinit var generativeModel: GenerativeModel
+    
+    // Inyectamos el repositorio
+    private val repository = MessageRepository()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_ia)
-
-        // Preparamos el modelo de IA de Gemini
-        generativeModel = GenerativeModel(
-            modelName = "gemini-2.5-flash",
-            // API Key del proyecto. En una app real de producción, esto debería ir más protegido.
-            apiKey = "AIzaSyAsE8gGN8kx2OE31qdm89keHjw6ruv_m8Y"
-        )
 
         // Inicializamos el motor de Texto a Voz (TTS)
         tts = TextToSpeech(this, this)
@@ -92,18 +89,16 @@ class IaActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 // 2. Llamamos a la IA en segundo plano (para no bloquear la pantalla)
                 lifecycleScope.launch {
                     try {
-                        val response = generativeModel.generateContent(text)
+                        val responseText = repository.generateResponse(text)
                         
-                        // Si tenemos respuesta, la mostramos y la leemos
-                        response.text?.let { output ->
-                            addMessage(Message(output, false))
-                            speak(output)
-                            
-                            // Scroll a la nueva respuesta
-                            if (messages.size > 0) {
-                                recyclerView.smoothScrollToPosition(messages.size - 1)
-                            }
+                        addMessage(Message(responseText, false))
+                        speak(responseText)
+                        
+                        // Scroll a la nueva respuesta
+                        if (messages.size > 0) {
+                            recyclerView.smoothScrollToPosition(messages.size - 1)
                         }
+
                     } catch (e: Exception) {
                         Log.e("IaActivity", "Error generando contenido", e)
                         val errorMessage = "Lo siento, hubo un error al conectar con la IA."

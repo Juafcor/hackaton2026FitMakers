@@ -1,4 +1,4 @@
-package com.example.hackathonfitmakers
+package com.example.hackathonfitmakers.ui
 
 import android.graphics.Color
 import android.net.Uri
@@ -14,7 +14,10 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.example.hackathonfitmakers.utils.FirestoreHelper
+import com.example.hackathonfitmakers.R
+import com.example.hackathonfitmakers.adapter.ExerciseAdapter
+import com.example.hackathonfitmakers.model.Exercise
+import com.example.hackathonfitmakers.repository.IndividualRepository
 
 /**
  * Actividad para el Plan Individual de Ejercicios.
@@ -33,6 +36,9 @@ class IndividualActivity : AppCompatActivity() {
 
     // Lista auxiliar para gestionar todos los días juntos
     private lateinit var dayViews: List<TextView>
+    
+    // Inyectamos el repositorio
+    private val repository = IndividualRepository()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -98,42 +104,12 @@ class IndividualActivity : AppCompatActivity() {
     }
 
     /**
-     * Consulta a Firebase los ejercicios para el día indicado.
+     * Consulta al Repositorio los ejercicios para el día indicado.
      */
     private fun cargarRutinaPorDia(dia: String) {
-        // Pedimos los ejercicios del día (máximo 3)
-        FirestoreHelper.getExercisesForDay(dia, onSuccess = { exercisesData ->
-            val listaEjercicios = mutableListOf<Exercise>()
+        // Pedimos los ejercicios del día
+        repository.getExercisesForDay(dia, onSuccess = { listaEjercicios ->
             
-            // Lista de videos disponibles localmente en la app
-            val availableVideos = listOf(
-                R.raw.ejercicio02,
-                R.raw.ejercicio01
-            )
-
-            // Lista de imágenes disponibles para usar como portada
-            val availableImages = listOf(
-                R.drawable.capturavideo,
-                R.drawable.capturavideo2,
-                R.drawable.capturavideo3,
-                R.drawable.capturavideo4,
-                R.drawable.capturavideo5,
-                R.drawable.capturavideo6
-            )
-
-            // Recorremos los datos que llegaron de la base de datos
-            for ((index, data) in exercisesData.withIndex()) {
-                 val title = data["titulo"] as? String ?: "Ejercicio"
-                 val desc = data["descripcion"] as? String ?: ""
-                 
-                 // Asignamos video e imagen de forma rotativa (para que no se repitan seguido)
-                 val videoResId = availableVideos[index % availableVideos.size]
-                 val imageResId = availableImages[index % availableImages.size]
-                 
-                 // Añadimos el ejercicio completo a la lista
-                 listaEjercicios.add(Exercise(title, desc, videoResId, imageResId))
-            }
-
             // Creamos el adaptador y le DECIMOS qué hacer cunado se pulse un ejercicio: mostrar el video
             val exerciseAdapter = ExerciseAdapter(listaEjercicios) { exercise ->
                 showVideoPopup(exercise)
@@ -148,7 +124,7 @@ class IndividualActivity : AppCompatActivity() {
                        .setMessage("La base de datos de ejercicios parece vacía. ¿Quieres generar rutinas de prueba para toda la semana?")
                        .setPositiveButton("Sí, Generar") { _, _ ->
                            Toast.makeText(this, "Generando ejercicios...", Toast.LENGTH_SHORT).show()
-                           FirestoreHelper.seedExercises(
+                           repository.seedExercises(
                                onSuccess = {
                                    Toast.makeText(this, "¡Datos generados! Recargando...", Toast.LENGTH_SHORT).show()
                                    cargarRutinaPorDia(dia)

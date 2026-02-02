@@ -1,4 +1,4 @@
-package com.example.hackathonfitmakers
+package com.example.hackathonfitmakers.ui
 
 import android.net.Uri
 import android.os.Bundle
@@ -6,6 +6,7 @@ import android.view.View
 import android.widget.MediaController
 import android.widget.VideoView
 import androidx.appcompat.app.AppCompatActivity
+import com.example.hackathonfitmakers.R
 
 /**
  * Esta actividad sirve para reproducir los videos en pantalla completa.

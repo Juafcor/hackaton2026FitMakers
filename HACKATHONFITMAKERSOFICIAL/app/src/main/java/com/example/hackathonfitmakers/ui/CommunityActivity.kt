@@ -1,4 +1,4 @@
-package com.example.hackathonfitmakers
+package com.example.hackathonfitmakers.ui
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -10,7 +10,10 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.example.hackathonfitmakers.utils.FirestoreHelper
+import com.example.hackathonfitmakers.R
+import com.example.hackathonfitmakers.adapter.EventAdapter
+import com.example.hackathonfitmakers.model.Event
+import com.example.hackathonfitmakers.repository.CommunityRepository
 
 /**
  * Pantalla de Comunidad.
@@ -20,7 +23,10 @@ class CommunityActivity : AppCompatActivity() {
 
     private lateinit var rvEvents: RecyclerView
     private lateinit var eventAdapter: EventAdapter
-    private var eventList = mutableListOf<Event>() 
+    private var eventList = mutableListOf<Event>()
+    
+    // Inyectamos el repositorio
+    private val repository = CommunityRepository()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -39,7 +45,7 @@ class CommunityActivity : AppCompatActivity() {
     }
 
     /**
-     * Carga la lista de eventos desde Firebase y verifica en cuáles participa el usuario.
+     * Carga la lista de eventos desde el Repositorio.
      */
     private fun loadEventsFromFirestore() {
         // Obtenemos el usuario actual
@@ -52,38 +58,15 @@ class CommunityActivity : AppCompatActivity() {
             return
         }
 
-        // 1. Pedimos la lista de eventos
-        FirestoreHelper.getCommunityEvents(onSuccess = { eventsData ->
-            // 2. Pedimos la lista de eventos a los que YA está apuntado este usuario
-            FirestoreHelper.getUserCommunityRelations(currentUserDni, onSuccess = { joinedIds ->
-                
-                eventList.clear()
-                for (data in eventsData) {
-                    val id = data["id"] as? String ?: ""
-                    val title = data["titulo"] as? String ?: "Sin Título"
-                    val date = data["fecha"] as? String ?: "Sin Fecha"
-                    val desc = data["mensaje"] as? String ?: "Sin Descripción"
-                    // Como no tenemos ubicación en la base de datos, ponemos una por defecto
-                    val location = "Comunidad FitMakers" 
-                    
-                    // Comprobamos si el usuario ya está apuntado a este evento
-                    val isJoined = joinedIds.contains(id)
+        repository.getEvents(currentUserDni, onSuccess = { events ->
+            eventList.clear()
+            eventList.addAll(events)
 
-                    // Imagen por defecto
-                    val imageResId = R.drawable.gente_corriendo
-
-                    eventList.add(Event(id, title, date, location, desc, imageResId, isJoined))
-                }
-
-                // Creamos el adaptador y definimos qué pasa al pulsar un evento
-                eventAdapter = EventAdapter(eventList) { event, position ->
-                    showEventDialog(event, position, currentUserDni)
-                }
-                rvEvents.adapter = eventAdapter
-
-            }, onFailure = { e ->
-                 Toast.makeText(this, "Error obteniendo relaciones: $e", Toast.LENGTH_SHORT).show()
-            })
+            // Creamos el adaptador y definimos qué pasa al pulsar un evento
+            eventAdapter = EventAdapter(eventList) { event, position ->
+                showEventDialog(event, position, currentUserDni)
+            }
+            rvEvents.adapter = eventAdapter
         }, onFailure = { e ->
             Toast.makeText(this, "Error cargando eventos: $e", Toast.LENGTH_SHORT).show()
         })
@@ -111,7 +94,7 @@ class CommunityActivity : AppCompatActivity() {
         tvList.text = "Cargando participantes..."
 
         // Consultamos quiénes van a ir
-        FirestoreHelper.getEventParticipants(event.id, onSuccess = { names ->
+        repository.getEventParticipants(event.id, onSuccess = { names ->
             if (names.isEmpty()) {
                 tvList.text = "Participantes:\nNadie se ha apuntado aún."
             } else {
@@ -126,7 +109,7 @@ class CommunityActivity : AppCompatActivity() {
         btnAction.setOnClickListener {
              if (event.isJoined) {
                  // Si ya estoy apuntado, me salgo
-                 FirestoreHelper.leaveEvent(userDni, event.id, onSuccess = {
+                 repository.leaveEvent(userDni, event.id, onSuccess = {
                      event.isJoined = false
                      Toast.makeText(this, "Te has desapuntado.", Toast.LENGTH_SHORT).show()
                      eventAdapter.notifyItemChanged(position) // Actualizamos la lista visual
@@ -136,7 +119,7 @@ class CommunityActivity : AppCompatActivity() {
                  })
              } else {
                  // Si no estoy, me apunto
-                 FirestoreHelper.joinEvent(userDni, event.id, onSuccess = {
+                 repository.joinEvent(userDni, event.id, onSuccess = {
                      event.isJoined = true
                      Toast.makeText(this, "¡Te has apuntado!", Toast.LENGTH_SHORT).show()
                      eventAdapter.notifyItemChanged(position)

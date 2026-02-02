@@ -7,33 +7,40 @@
     android:layout_margin="16dp"
     app:cardBackgroundColor="@color/white">
 
-    <LinearLayout
+    <ScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:scrollbars="vertical">
 
-        <TextView
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Información Detallada"
-            style="@style/Style.FitMakers.Title.Blue"
-            android:textSize="26sp"
-            android:layout_marginBottom="24dp"/>
+            android:orientation="vertical"
+            android:padding="8dp">
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="1. Sus datos de voz se usan únicamente para entrar en la aplicación.\n\n2. Nunca compartiremos sus datos con nadie más.\n\n3. Puede borrar su cuenta cuando usted quiera hablando con soporte."
-            style="@style/Style.FitMakers.Body"
-            android:lineSpacingExtra="6dp"
-            android:layout_marginBottom="32dp"/>
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Información Detallada"
+                style="@style/Style.FitMakers.Title.Blue"
+                android:textSize="26sp"
+                android:layout_marginBottom="24dp"/>
 
-        <Button
-            android:id="@+id/btnCloseInfo"
-            style="@style/Style.FitMakers.Button.Primary"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="ENTENDIDO"/>
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="TÉRMINOS Y CONDICIONES Y PRIVACIDAD &gt;FITMAKERS\n\n1. POLÍTICA DE PRIVACIDAD (RGPD)\n• Responsable: Universidad Alfonso X el Sabio (UAX).\n• Finalidad: Gestión de usuarios y rutinas.\n• Minimización: Sistema de &quot;Dato Ciego&quot; (solo nivel 1, 2 o 3).\n\n2. POLÍTICA DE COOKIES\n• Técnicas: Login y voz (exentas de consentimiento).\n• Analíticas (Opcionales): Miden impacto social. Requieren aceptación.\n• Voz: Cookies efímeras, no se graba audio.\n\n3. CONSENTIMIENTO INFORMADO\n• La app no sustituye diagnóstico médico.\n• Se autoriza el uso del &quot;Nivel de Aptitud&quot;.\n• Exención de responsabilidad por lesiones.\n\n4. DERECHOS DE IMAGEN\n• Autorización de uso de imagen/voz voluntaria.\n• El contenido del usuario es suyo, licenciando su uso a la App.\n\n5. AVISO LEGAL\n• Titular: UAX.\n• Proyecto financiado por subvención municipal.\n\n6. ADENDA VOZ\n• Procesamiento local/anonimizado.\n• No se almacena huella biométrica."
+                style="@style/Style.FitMakers.Body"
+                android:lineSpacingExtra="6dp"
+                android:layout_marginBottom="32dp"/>
 
-    </LinearLayout>
+            <Button
+                android:id="@+id/btnCloseInfo"
+                style="@style/Style.FitMakers.Button.Primary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="ENTENDIDO"/>
+
+        </LinearLayout>
+    </ScrollView>
 </androidx.cardview.widget.CardView>

@@ -1,4 +1,4 @@
-package com.example.hackathonfitmakers
+package com.example.hackathonfitmakers.model
 
 /**
  * Modelo simple para los mensajes del chat.

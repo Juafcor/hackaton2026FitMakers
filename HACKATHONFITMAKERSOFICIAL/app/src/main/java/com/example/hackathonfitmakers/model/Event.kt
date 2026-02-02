@@ -1,4 +1,4 @@
-package com.example.hackathonfitmakers
+package com.example.hackathonfitmakers.model
 
 /**
  * Modelo de datos para un Evento de la comunidad.
